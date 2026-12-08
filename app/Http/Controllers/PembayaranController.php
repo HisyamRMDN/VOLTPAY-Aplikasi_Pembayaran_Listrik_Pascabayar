@@ -187,7 +187,7 @@ class PembayaranController extends Controller
     public function pelangganTagihan()
     {
         $pelanggan = Auth::guard('pelanggan')->user();
-    $tagihans = Tagihan::with([
+        $tagihans = Tagihan::with([
             'penggunaan',
             'pelanggan.tarif',
             'pembayarans' => function ($q) {

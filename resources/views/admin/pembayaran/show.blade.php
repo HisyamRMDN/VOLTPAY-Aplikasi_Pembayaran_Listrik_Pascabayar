@@ -99,7 +99,7 @@
                             <p class="text-xs text-zinc-400">Kanal & Petugas</p>
                             <p class="font-medium text-zinc-900 mt-0.5">
                                 @if ($pembayaran->channel_pembayaran === 'midtrans')
-                                    Online — Midtrans
+                                    Online Payment
                                 @else
                                     {{
                                         $pembayaran->user?->nama_admin ??
