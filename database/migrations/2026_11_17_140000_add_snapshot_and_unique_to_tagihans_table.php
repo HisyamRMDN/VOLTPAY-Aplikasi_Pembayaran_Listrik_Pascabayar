@@ -20,14 +20,24 @@ return new class extends Migration
         });
 
         // 3. Isi tagihan lama memakai tarif pelanggan saat ini (satu kali saja).
-        DB::statement('
-            UPDATE tagihans t
-            JOIN pelanggans p ON p.id_pelanggan = t.id_pelanggan
-            JOIN tarifs r ON r.id_tarif = p.id_tarif
-            SET t.tarif_per_kwh = r.tarif_per_kwh,
-                t.total_tagihan = ROUND(t.jumlah_meter * r.tarif_per_kwh, 2)
-        ');
-
+        if (\Illuminate\Support\Facades\DB::getDriverName() === 'pgsql') {
+        \Illuminate\Support\Facades\DB::statement("
+        UPDATE tagihans AS t
+        SET tarif_per_kwh = r.tarif_per_kwh,
+            total_tagihan = ROUND(t.jumlah_meter * r.tarif_per_kwh, 2)
+        FROM pelanggans AS p
+        JOIN tarifs AS r ON r.id_tarif = p.id_tarif
+        WHERE p.id_pelanggan = t.id_pelanggan
+    ");
+        } else {
+            \Illuminate\Support\Facades\DB::statement("
+                UPDATE tagihans t
+                JOIN pelanggans p ON p.id_pelanggan = t.id_pelanggan
+                JOIN tarifs r ON r.id_tarif = p.id_tarif
+                SET t.tarif_per_kwh = r.tarif_per_kwh,
+                    t.total_tagihan = ROUND(t.jumlah_meter * r.tarif_per_kwh, 2)
+            ");
+        }
         // 4. Kunci kolom, izinkan tagihan manual (tanpa penggunaan), dan pasang unique index.
         Schema::table('tagihans', function (Blueprint $table) {
             $table->decimal('tarif_per_kwh', 10, 2)->nullable(false)->change();
